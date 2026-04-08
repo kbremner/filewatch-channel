@@ -16,27 +16,27 @@ describe("FileWatcher integration", () => {
     await rm(tempDir, { recursive: true, force: true });
   });
 
-  it("captures file change events", async () => {
+  function createWatcher(opts?: { watchPaths?: string[] }) {
     const events: FileEvent[] = [];
     const watcher = new FileWatcher({
-      watchPaths: [tempDir],
+      watchPaths: opts?.watchPaths ?? [tempDir],
       cwd: tempDir,
       debounceMs: 50,
-      onEvent: (meta) => {
-        events.push(meta);
+      onEvent: (event) => {
+        events.push(event);
       },
     });
+    return { watcher, events };
+  }
 
+  it("captures file change events", async () => {
+    const { watcher, events } = createWatcher();
     await watcher.start();
 
     await writeFile(join(tempDir, "test.txt"), "hello from test");
-
-    // Wait for debounce + fs.watch latency
     await new Promise((r) => setTimeout(r, 500));
-
     await watcher.stop();
 
-    assert.ok(events.length > 0, "should have received at least one event");
     const n = events.find((e) => e.filename === "test.txt");
     assert.ok(n, "should have an event for test.txt");
     assert.equal(n.filename, "test.txt");
@@ -45,22 +45,10 @@ describe("FileWatcher integration", () => {
   });
 
   it("ignores dotfiles in watched directories", async () => {
-    const events: FileEvent[] = [];
-    const watcher = new FileWatcher({
-      watchPaths: [tempDir],
-      cwd: tempDir,
-      debounceMs: 50,
-      onEvent: (meta) => {
-        events.push(meta);
-      },
-    });
-
+    const { watcher, events } = createWatcher();
     await watcher.start();
 
-    events.length = 0;
-
     await writeFile(join(tempDir, ".hidden"), "secret");
-
     await new Promise((r) => setTimeout(r, 300));
     await watcher.stop();
 
@@ -69,14 +57,10 @@ describe("FileWatcher integration", () => {
   });
 
   it("skips non-existent watch paths gracefully", async () => {
-    const watcher = new FileWatcher({
+    const { watcher } = createWatcher({
       watchPaths: [join(tempDir, "does-not-exist")],
-      cwd: tempDir,
-      debounceMs: 50,
-      onEvent: () => {},
     });
 
-    // Should not throw
     await watcher.start();
     await watcher.stop();
   });
@@ -85,20 +69,10 @@ describe("FileWatcher integration", () => {
     const subDir = join(tempDir, "sub");
     await mkdir(subDir, { recursive: true });
 
-    const events: FileEvent[] = [];
-    const watcher = new FileWatcher({
-      watchPaths: [tempDir],
-      cwd: tempDir,
-      debounceMs: 50,
-      onEvent: (meta) => {
-        events.push(meta);
-      },
-    });
-
+    const { watcher, events } = createWatcher();
     await watcher.start();
 
     await writeFile(join(subDir, "nested.txt"), "nested content");
-
     await new Promise((r) => setTimeout(r, 500));
     await watcher.stop();
 
