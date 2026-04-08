@@ -10,7 +10,7 @@
     "build": "tsc",
     "lint": "biome check src/",
     "test": "tsc -p tsconfig.test.json && node --test dist/*.test.js",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "rm -rf dist && npm run build"
   },
   "files": [
     "dist"
