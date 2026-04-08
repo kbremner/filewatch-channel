@@ -1,0 +1,43 @@
+{
+  "name": "filewatch-channel",
+  "version": "0.1.0",
+  "description": "A Claude Code channel that watches files and directories for changes and pushes events into the running session.",
+  "type": "module",
+  "bin": {
+    "filewatch-channel": "./dist/index.js"
+  },
+  "scripts": {
+    "prebuild": "rm -rf dist",
+    "build": "tsc",
+    "lint": "biome check src/",
+    "pretest": "tsc -p tsconfig.test.json",
+    "test": "node --test dist/*.test.js",
+    "prepublishOnly": "npm run build"
+  },
+  "files": [
+    "dist"
+  ],
+  "keywords": [
+    "claude-code",
+    "mcp",
+    "channel",
+    "filewatch",
+    "filesystem"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kbremner/filewatch-channel.git"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.12.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.4.10",
+    "@types/node": "^25.5.2",
+    "typescript": "^6.0.2"
+  }
+}
