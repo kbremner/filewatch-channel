@@ -7,10 +7,11 @@
     "filewatch-channel": "./dist/index.js"
   },
   "scripts": {
+    "prebuild": "rm -rf dist",
     "build": "tsc",
     "lint": "biome check src/",
     "test": "tsc -p tsconfig.test.json && node --test dist/*.test.js",
-    "prepublishOnly": "rm -rf dist && npm run build"
+    "prepublishOnly": "npm run build"
   },
   "files": [
     "dist"
